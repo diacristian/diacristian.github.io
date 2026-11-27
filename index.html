@@ -40,7 +40,7 @@
     <p>Three heroes. Two lanes. One last winter.<br>Fight through the dying grove and stop the frost giant Hrungnir.</p>
     <button id="start" type="button">ENTER THE GROVE</button>
     <div id="bar"><i></i></div>
-    <div id="status">Preparing the realm…</div>
+    <div id="status">Preparing the realm...</div>
     <div id="error"></div>
   </div>
 
@@ -72,7 +72,7 @@
         if (started) return;
         started = true;
         start.disabled = true;
-        status.textContent = "Loading the dying grove…";
+        status.textContent = "Loading the dying grove...";
         if (typeof createUnityInstance !== "function") {
           fail("WebGL loader is missing. Rebuild the WebGL player with the Champions template.");
           return;
@@ -96,7 +96,7 @@
         createUnityInstance(canvas, config, function (progress) {
           var pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
           bar.style.width = pct + "%";
-          status.textContent = pct < 100 ? "Loading… " + pct + "%" : "Entering the grove…";
+          status.textContent = pct < 100 ? "Loading... " + pct + "%" : "Entering the grove...";
         }).then(function (instance) {
           window.unityInstance = instance;
           veil.style.display = "none";
@@ -120,3 +120,4 @@
   <script src="Build/a4867b85992aee1f879625bf8f72f284.loader.js"></script>
 </body>
 </html>
+
