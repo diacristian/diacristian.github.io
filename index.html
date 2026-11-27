@@ -10,7 +10,7 @@
     * { box-sizing:border-box; }
     html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--deep); color:var(--ink); font-family:Georgia,'Times New Roman',serif; }
     #game { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 35%, #1b2a22 0%, #0b100d 55%, #050806 100%); }
-    #unity-canvas { width:100%; height:100%; display:block; background:transparent; touch-action:none; }
+    #unity-canvas { width:min(100vw, calc(100vh * 16 / 9)); height:min(100vh, calc(100vw * 9 / 16)); aspect-ratio:16/9; display:block; background:transparent; touch-action:none; }
     #veil { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:28px; text-align:center; background:radial-gradient(circle at 50% 42%, rgba(38,56,44,.92), rgba(5,8,6,.98)); z-index:10; }
     #veil h1 { margin:0; font-size:clamp(2rem,6vw,4.6rem); letter-spacing:.12em; font-weight:700; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 34px rgba(217,179,90,.18); }
     #veil h2 { margin:0; font-size:clamp(.72rem,1.7vw,1.05rem); letter-spacing:.34em; font-weight:400; color:#cfc4a7; text-transform:uppercase; }
