@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b100d">
+  <title>Champions of Asgard</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --ink:#e9dfc4; --gold:#d9b35a; --deep:#0b100d; --panel:rgba(9,14,11,.82); }
+    * { box-sizing:border-box; }
+    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--deep); color:var(--ink); font-family:Georgia,'Times New Roman',serif; }
+    #game { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 35%, #1b2a22 0%, #0b100d 55%, #050806 100%); }
+    #unity-canvas { width:min(100vw, calc(100vh * 16 / 9)); height:min(100vh, calc(100vw * 9 / 16)); aspect-ratio:16/9; display:block; background:transparent; touch-action:none; }
+    #veil { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:28px; text-align:center; background:radial-gradient(circle at 50% 42%, rgba(38,56,44,.92), rgba(5,8,6,.98)); z-index:10; }
+    #veil h1 { margin:0; font-size:clamp(2rem,6vw,4.6rem); letter-spacing:.12em; font-weight:700; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 34px rgba(217,179,90,.18); }
+    #veil h2 { margin:0; font-size:clamp(.72rem,1.7vw,1.05rem); letter-spacing:.34em; font-weight:400; color:#cfc4a7; text-transform:uppercase; }
+    #veil p { margin:0; max-width:640px; font-size:clamp(.9rem,2vw,1.1rem); line-height:1.55; color:#bdb39a; }
+    #start { margin-top:6px; border:2px solid var(--gold); background:linear-gradient(180deg,#d9b35a,#a97d2e); color:#171309; font:700 clamp(1rem,2.1vw,1.3rem)/1 Georgia,serif; letter-spacing:.12em; padding:18px 36px; border-radius:6px; cursor:pointer; box-shadow:0 8px 0 rgba(0,0,0,.35), 0 0 30px rgba(217,179,90,.2); touch-action:manipulation; }
+    #start:active { transform:translateY(3px); box-shadow:0 4px 0 rgba(0,0,0,.35); }
+    #start[disabled] { opacity:.55; cursor:wait; }
+    #status { min-height:1.2em; font-size:.9rem; letter-spacing:.08em; color:#cbbf9f; }
+    #bar { width:min(420px,70vw); height:8px; border:1px solid rgba(217,179,90,.45); border-radius:999px; overflow:hidden; background:rgba(0,0,0,.4); }
+    #bar > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#8cbfa8,#d9b35a); transition:width .18s ease; }
+    #portrait { display:none; position:fixed; inset:0; z-index:30; background:#070b08; color:var(--ink); align-items:center; justify-content:center; flex-direction:column; gap:14px; text-align:center; padding:24px; }
+    #portrait b { color:var(--gold); font-size:1.2rem; letter-spacing:.12em; }
+    #portrait span { color:#bdb39a; max-width:320px; line-height:1.5; }
+    #error { display:none; max-width:680px; color:#f0b9a4; font:14px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; }
+    @media (orientation:portrait) and (max-width:900px) { #portrait { display:flex; } }
+    @media (max-height:520px) { #veil h1 { font-size:clamp(1.5rem,5vw,3rem); } #veil p { display:none; } #start { padding:14px 28px; } }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <canvas id="unity-canvas" width="960" height="600"></canvas>
+  </div>
+
+  <div id="veil">
+    <h2>A Norse Saga</h2>
+    <h1>CHAMPIONS<br>OF ASGARD</h1>
+    <p>Three heroes. Two lanes. One last winter.<br>Fight through the dying grove and stop the frost giant Hrungnir.</p>
+    <button id="start" type="button">ENTER THE GROVE</button>
+    <div id="bar"><i></i></div>
+    <div id="status">Preparing the realm...</div>
+    <div id="error"></div>
+  </div>
+
+  <div id="portrait">
+    <b>ROTATE YOUR DEVICE</b>
+    <span>Champions of Asgard is played in landscape. Turn your phone or tablet sideways to enter the grove.</span>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.querySelector("#unity-canvas");
+      var veil = document.querySelector("#veil");
+      var start = document.querySelector("#start");
+      var status = document.querySelector("#status");
+      var bar = document.querySelector("#bar > i");
+      var errorBox = document.querySelector("#error");
+      var started = false;
+
+      function fail(message) {
+        errorBox.style.display = "block";
+        errorBox.textContent = message;
+        status.textContent = "The realm could not be opened.";
+        start.disabled = false;
+        start.textContent = "TRY AGAIN";
+        started = false;
+      }
+
+      function boot() {
+        if (started) return;
+        started = true;
+        start.disabled = true;
+        status.textContent = "Loading the dying grove...";
+        if (typeof createUnityInstance !== "function") {
+          fail("WebGL loader is missing. Rebuild the WebGL player with the Champions template.");
+          return;
+        }
+
+        var config = {
+          dataUrl: "Build/76ff3185a18d0af1b683740c8be0c416.data.unityweb",
+          frameworkUrl: "Build/34b8f478a4b0286a673ebebf9d7c8cde.framework.js.unityweb",
+          codeUrl: "Build/8cbce6aeab5945abf19f36f120a8d44b.wasm.unityweb",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Diacristian",
+          productName: "Champions of Asgard",
+          productVersion: "0.1.0",
+          devicePixelRatio: 1,
+          autoSyncPersistentDataPath: true,
+          matchWebGLToCanvasSize: true,
+          showBanner: function (msg, type) {
+            if (type === "error") fail(msg);
+          }
+        };
+
+        createUnityInstance(canvas, config, function (progress) {
+          var pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+          bar.style.width = pct + "%";
+          status.textContent = pct < 100 ? "Loading... " + pct + "%" : "Entering the grove...";
+        }).then(function (instance) {
+          window.unityInstance = instance;
+          veil.style.display = "none";
+        }).catch(function (err) {
+          fail(String(err));
+        });
+      }
+
+      start.addEventListener("click", boot);
+      // A tap on the title also unlocks audio on iOS.
+      veil.addEventListener("click", function (event) {
+        if (event.target === start) return;
+        if (!started) boot();
+      });
+
+      // If the loader is available immediately (cache), show a ready state.
+      status.textContent = "Ready when you are.";
+    })();
+  </script>
+
+  <script src="Build/338e64c1bdd050d90b2c4e4509620037.loader.js"></script>
+</body>
+</html>
+
