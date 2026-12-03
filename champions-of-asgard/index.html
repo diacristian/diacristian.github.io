@@ -3,51 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#0b100d">
+  <meta name="theme-color" content="#2E96D8">
   <title>Champions of Asgard</title>
   <link rel="icon" href="data:,">
   <style>
-    :root { --ink:#e9dfc4; --gold:#d9b35a; --deep:#0b100d; --panel:rgba(9,14,11,.82); }
-    * { box-sizing:border-box; }
-    html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:var(--deep); color:var(--ink); font-family:Georgia,'Times New Roman',serif; }
-    #game { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 35%, #1b2a22 0%, #0b100d 55%, #050806 100%); }
-    #unity-canvas { width:min(100vw, calc(100vh * 16 / 9)); height:min(100vh, calc(100vw * 9 / 16)); aspect-ratio:16/9; display:block; background:transparent; touch-action:none; }
-    #veil { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:28px; text-align:center; background:radial-gradient(circle at 50% 42%, rgba(38,56,44,.92), rgba(5,8,6,.98)); z-index:10; }
-    #veil h1 { margin:0; font-size:clamp(2rem,6vw,4.6rem); letter-spacing:.12em; font-weight:700; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 34px rgba(217,179,90,.18); }
-    #veil h2 { margin:0; font-size:clamp(.72rem,1.7vw,1.05rem); letter-spacing:.34em; font-weight:400; color:#cfc4a7; text-transform:uppercase; }
-    #veil p { margin:0; max-width:640px; font-size:clamp(.9rem,2vw,1.1rem); line-height:1.55; color:#bdb39a; }
-    #start { margin-top:6px; border:2px solid var(--gold); background:linear-gradient(180deg,#d9b35a,#a97d2e); color:#171309; font:700 clamp(1rem,2.1vw,1.3rem)/1 Georgia,serif; letter-spacing:.12em; padding:18px 36px; border-radius:6px; cursor:pointer; box-shadow:0 8px 0 rgba(0,0,0,.35), 0 0 30px rgba(217,179,90,.2); touch-action:manipulation; }
-    #start:active { transform:translateY(3px); box-shadow:0 4px 0 rgba(0,0,0,.35); }
-    #start[disabled] { opacity:.55; cursor:wait; }
-    #status { min-height:1.2em; font-size:.9rem; letter-spacing:.08em; color:#cbbf9f; }
-    #bar { width:min(420px,70vw); height:8px; border:1px solid rgba(217,179,90,.45); border-radius:999px; overflow:hidden; background:rgba(0,0,0,.4); }
-    #bar > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#8cbfa8,#d9b35a); transition:width .18s ease; }
-    #portrait { display:none; position:fixed; inset:0; z-index:30; background:#070b08; color:var(--ink); align-items:center; justify-content:center; flex-direction:column; gap:14px; text-align:center; padding:24px; }
-    #portrait b { color:var(--gold); font-size:1.2rem; letter-spacing:.12em; }
-    #portrait span { color:#bdb39a; max-width:320px; line-height:1.5; }
-    #error { display:none; max-width:680px; color:#f0b9a4; font:14px/1.5 ui-monospace,Consolas,monospace; white-space:pre-wrap; }
-    @media (orientation:portrait) and (max-width:900px) { #portrait { display:flex; } }
-    @media (max-height:520px) { #veil h1 { font-size:clamp(1.5rem,5vw,3rem); } #veil p { display:none; } #start { padding:14px 28px; } }
+    :root {
+      --ink: #12325c;
+      --ink-deep: #0b2042;
+      --gold: #f6c24e;
+      --gold-light: #ffe08a;
+      --gold-dark: #b57a18;
+      --cream: #fff4d8;
+      --panel: rgba(255, 247, 226, .82);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #2e96d8; color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+    #sky {
+      position: fixed; inset: 0;
+      background: url('asgard-sky.jpg') center / cover no-repeat;
+      z-index: 0;
+    }
+    #sun {
+      position: fixed; width: min(60vw, 560px); height: min(60vw, 560px);
+      right: 12vw; top: 12vh; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,250,220,.9) 0%, rgba(255,224,140,.45) 38%, rgba(255,224,140,0) 70%);
+      z-index: 1;
+    }
+    #city {
+      position: fixed; left: 50%; bottom: -2vh; transform: translateX(-50%);
+      width: max(100vw, 1500px); height: 72vh;
+      background: url('asgard-city.png') center bottom / contain no-repeat;
+      z-index: 2; opacity: .98;
+    }
+    #game { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 3; }
+    #unity-canvas {
+      width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
+      aspect-ratio: 16 / 9; display: block; background: transparent; touch-action: none;
+    }
+    #veil {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; padding: 28px;
+      text-align: center; z-index: 10;
+      background: radial-gradient(circle at 50% 44%, rgba(255,248,228,.28), rgba(255,248,228,.05) 50%, rgba(18,50,92,.20) 100%);
+    }
+    #veil h2 {
+      margin: 0; font-size: clamp(.72rem, 1.6vw, 1rem); letter-spacing: .38em;
+      font-weight: 700; color: var(--cream); text-transform: uppercase;
+      text-shadow: 0 2px 0 #12325c, 0 0 16px rgba(18,50,92,.45);
+    }
+    #veil h1 {
+      margin: 0; font-size: clamp(2.4rem, 7.4vw, 6.2rem); line-height: .98;
+      letter-spacing: .04em; font-weight: 700; color: var(--gold);
+      -webkit-text-stroke: clamp(2px, .45vw, 5px) var(--ink-deep);
+      paint-order: stroke fill;
+      text-shadow: 0 8px 0 rgba(11,32,66,.35), 0 0 42px rgba(255,208,94,.45);
+    }
+    #veil p {
+      margin: 0; max-width: 680px; font-size: clamp(.92rem, 2vw, 1.18rem);
+      line-height: 1.55; color: var(--ink); font-weight: 700;
+      text-shadow: 0 1px 0 rgba(255,247,226,.9);
+    }
+    #start {
+      margin-top: 8px; border: clamp(2px, .3vw, 4px) solid var(--gold-light);
+      background: linear-gradient(180deg, #ffe08a 0%, #f6c24e 48%, #d99a2b 100%);
+      color: var(--ink-deep);
+      font: 700 clamp(1rem, 2.1vw, 1.42rem) / 1 Georgia, serif;
+      letter-spacing: .16em; padding: 18px 40px; border-radius: 10px;
+      cursor: pointer; box-shadow: 0 8px 0 var(--gold-dark), 0 16px 30px rgba(18,50,92,.32);
+      touch-action: manipulation;
+    }
+    #start:hover { filter: brightness(1.06); }
+    #start:active { transform: translateY(4px); box-shadow: 0 4px 0 var(--gold-dark), 0 8px 18px rgba(18,50,92,.3); }
+    #start[disabled] { opacity: .62; cursor: wait; }
+    #status {
+      min-height: 1.2em; font-size: clamp(.8rem, 1.6vw, .95rem);
+      letter-spacing: .10em; color: var(--cream); font-weight: 700;
+      text-shadow: 0 2px 0 rgba(11,32,66,.8);
+    }
+    #bar {
+      width: min(440px, 70vw); height: 12px;
+      border: 2px solid var(--gold-light); border-radius: 999px;
+      overflow: hidden; background: rgba(11,32,66,.55);
+      box-shadow: 0 3px 0 rgba(11,32,66,.2);
+    }
+    #bar > i {
+      display: block; height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ffe08a, #f6c24e 55%, #ff9e4e);
+      transition: width .18s ease;
+    }
+    #portrait {
+      display: none; position: fixed; inset: 0; z-index: 30;
+      background: linear-gradient(180deg, #2e96d8, #ffe9b8);
+      color: var(--ink); align-items: center; justify-content: center;
+      flex-direction: column; gap: 14px; text-align: center; padding: 24px;
+    }
+    #portrait b { color: var(--ink-deep); font-size: 1.25rem; letter-spacing: .12em; }
+    #portrait span { color: var(--ink); max-width: 340px; line-height: 1.55; font-weight: 700; }
+    #error {
+      display: none; max-width: 680px; color: #ffe0d0;
+      font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap;
+      background: rgba(11,32,66,.72); padding: 12px 16px; border-radius: 8px;
+    }
+    @media (orientation: portrait) and (max-width: 900px) { #portrait { display: flex; } }
+    @media (max-height: 520px) {
+      #veil { gap: 8px; }
+      #veil h1 { font-size: clamp(1.6rem, 5.2vw, 3.2rem); }
+      #veil p { display: none; }
+      #start { padding: 12px 26px; }
+      #city { height: 58vh; }
+    }
   </style>
 </head>
 <body>
+  <div id="sky"></div>
+  <div id="sun"></div>
+  <div id="city"></div>
+
   <div id="game">
     <canvas id="unity-canvas" width="960" height="600"></canvas>
   </div>
 
   <div id="veil">
-    <h2>A Norse Saga</h2>
+    <h2>A Norse Saga &nbsp;|&nbsp; The Nine Realms</h2>
     <h1>CHAMPIONS<br>OF ASGARD</h1>
-    <p>Three heroes. Two lanes. One last winter.<br>Fight through the dying grove and stop the frost giant Hrungnir.</p>
-    <button id="start" type="button">ENTER THE GROVE</button>
+    <p>Three champions. Two lanes. One last winter.<br>Run the painted realms, hunt the runes and face the giants.</p>
+    <button id="start" type="button">ENTER THE SAGA</button>
     <div id="bar"><i></i></div>
-    <div id="status">Preparing the realm...</div>
+    <div id="status">The realm awaits.</div>
     <div id="error"></div>
   </div>
 
   <div id="portrait">
     <b>ROTATE YOUR DEVICE</b>
-    <span>Champions of Asgard is played in landscape. Turn your phone or tablet sideways to enter the grove.</span>
+    <span>Champions of Asgard is played in landscape. Turn your phone or tablet sideways to enter the saga.</span>
   </div>
 
   <script>
@@ -73,7 +165,7 @@
         if (started) return;
         started = true;
         start.disabled = true;
-        status.textContent = "Loading the dying grove...";
+        status.textContent = "Opening the Bifrost...";
         if (typeof createUnityInstance !== "function") {
           fail("WebGL loader is missing. Rebuild the WebGL player with the Champions template.");
           return;
@@ -98,7 +190,7 @@
         createUnityInstance(canvas, config, function (progress) {
           var pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
           bar.style.width = pct + "%";
-          status.textContent = pct < 100 ? "Loading... " + pct + "%" : "Entering the grove...";
+          status.textContent = pct < 100 ? "Summoning the champions... " + pct + "%" : "Entering the saga...";
         }).then(function (instance) {
           window.unityInstance = instance;
           veil.style.display = "none";
@@ -108,18 +200,15 @@
       }
 
       start.addEventListener("click", boot);
-      // A tap on the title also unlocks audio on iOS.
       veil.addEventListener("click", function (event) {
         if (event.target === start) return;
         if (!started) boot();
       });
 
-      // If the loader is available immediately (cache), show a ready state.
       status.textContent = "Ready when you are.";
     })();
   </script>
 
-  <script src="Build/c5b734224ab6f1822612d89f4ae5484b.loader.js"></script>
+  <script src="Build/09a86cf9f357e68f5daaca5aae9102bc.loader.js"></script>
 </body>
 </html>
-
