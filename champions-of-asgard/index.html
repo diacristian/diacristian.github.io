@@ -205,6 +205,13 @@
         if (!started) boot();
       });
 
+      // QA and kiosk mode: ?autostart=1 boots the saga without a click.
+      var autostart = false;
+      try { autostart = new URLSearchParams(location.search).get("autostart") === "1"; } catch (e) {}
+      if (autostart) {
+        window.addEventListener("load", function () { setTimeout(boot, 250); });
+      }
+
       status.textContent = "Ready when you are.";
     })();
   </script>
